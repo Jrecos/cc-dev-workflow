@@ -1,7 +1,8 @@
 {
   "name": "cc-dev-workflow",
   "owner": {
-    "name": "cc-dev-workflow"
+    "name": "Jrecos",
+    "url": "https://github.com/Jrecos"
   },
   "description": "Claude Code dev-workflow plugins — the knowledge track for spec-driven development, and future tooling.",
   "metadata": {
@@ -12,9 +13,9 @@
       "name": "dev-workflow",
       "source": "dev-workflow",
       "description": "Spec-driven dev-workflow skills: onboarding (validate/install prerequisites), prime-from-vault (read), capture-to-vault (write, propose/curate), and a speckit-capture alias.",
-      "version": "0.1.0",
       "category": "workflow",
-      "tags": ["spec-kit", "knowledge-base", "second-brain", "obsidian", "onboarding"]
+      "tags": ["spec-kit", "knowledge-base", "second-brain", "obsidian", "onboarding"],
+      "license": "MIT"
     }
   ]
 }

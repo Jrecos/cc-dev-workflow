@@ -6,11 +6,11 @@ plugins you want. Generic and public — no personal data.
 ## Add the marketplace + install
 
 ```text
-/plugin marketplace add <owner>/cc-dev-workflow
+/plugin marketplace add Jrecos/cc-dev-workflow
 /plugin install dev-workflow@cc-dev-workflow
 ```
 
-CLI equivalent for the marketplace: `claude plugin marketplace add <owner>/cc-dev-workflow`.
+CLI equivalent for the marketplace: `claude plugin marketplace add Jrecos/cc-dev-workflow`.
 After installing, run `/reload-plugins`. Update later with
 `/plugin marketplace update cc-dev-workflow`.
 

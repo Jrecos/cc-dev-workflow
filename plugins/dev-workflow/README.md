@@ -16,7 +16,7 @@ Generic — you point the skills at your own vault via a small per-repo config f
 Delivered through the `cc-dev-workflow` marketplace (see the repo-root README):
 
 ```text
-/plugin marketplace add <owner>/cc-dev-workflow
+/plugin marketplace add Jrecos/cc-dev-workflow
 /plugin install dev-workflow@cc-dev-workflow
 ```
 

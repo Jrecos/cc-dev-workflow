@@ -75,7 +75,8 @@ as a **backstop**, but the file is the reliable, reproducible record.
 
 ### WRITE — `capture-to-vault`
 
-Trigger: human-invoked at Ship (a one-line nudge), or any time. The skill:
+Trigger: model-invocable (auto-detected at Ship, or any time), but **human-curated** — the
+skill never writes without the propose/curate gate below. The skill:
 
 1. **Resolves the vault** from `.claude/vault-mapping.yml` only; ambiguous → abort.
 2. **Gathers candidates** from committed files (reliable) + the session (backstop). Never
@@ -88,20 +89,38 @@ Trigger: human-invoked at Ship (a one-line nudge), or any time. The skill:
 5. **Opens a PR** against the vault's `main`; you review + merge. The skill is the sole
    writer and never pushes `main` directly.
 
-## Why human-invoked, not a daemon
+## Why human-curated, not a daemon
 
 Most branches produce nothing durable. Auto-writing on every merge would flood the vault
 with low-signal notes (degrading its search) and drop the confidentiality check. Detection
-can be automatic; **writing is never silent** — it always passes through your curation.
+**is** automatic — capture is model-invocable — but the **write is never silent**: it always
+passes through the propose/curate human gate before a note lands in a PR.
+
+## Delivery model — the plugin ships the skills
+
+The **`dev-workflow` plugin delivers the skills** (`capture-to-vault`, `prime-from-vault`,
+`onboarding`, …) once, at the harness level. Skills are **never** copied or symlinked into a
+project's `.claude/skills/`. Onboarding provisions only **per-project config**:
+
+- `.specify/` extensions (the spec-kit hooks for this repo),
+- `.mcp.json` (Semgrep),
+- `.claude/vault-mapping.yml` (which vault this repo writes to).
+
+The vault's `Templates/` + `schema.yml` are shipped as **plugin seeds**
+(`assets/vault-scaffold/`) and installed into the target vault by onboarding, so the schema
+`capture-to-vault` validates against is real from the first cycle.
 
 ## Build plan
 
 - **Phase 0** — prototype capture + prime end-to-end on a throwaway repo/vault until clean.
 - **Phase 1 (MVP)** — both halves: `capture-to-vault` (write) + `prime-from-vault` (read),
-  the `/speckit.capture` alias, the vault structure/templates, and a hand-written
-  `vault-mapping.yml`. The flywheel closes here.
-- **Phase 2** — the `onboarding` skill: provisions a repo's `vault-mapping.yml` + vault
-  scaffolding automatically. How the standard propagates.
+  the `speckit-capture` command (`/dev-workflow:speckit-capture`), the vault
+  structure/templates seeds, and a hand-written `vault-mapping.yml`. The flywheel closes here.
+- **Phase 2** — the `onboarding` skill: provisions a repo's **per-project config**
+  (`.specify/` extensions, `.mcp.json`, `.claude/vault-mapping.yml`) and installs the vault
+  scaffold from `assets/vault-scaffold/`. It does **not** copy skills into the project — the
+  plugin already delivers those. How the standard propagates.
 
 **Not building:** an auto-write daemon; auto-merge or direct push to the vault; a forced
-retro every cycle; new note types beyond the above; copying per-feature docs into the vault.
+retro every cycle; new note types beyond the above; copying per-feature docs into the vault;
+per-project copies of the skills (the plugin delivers them once).

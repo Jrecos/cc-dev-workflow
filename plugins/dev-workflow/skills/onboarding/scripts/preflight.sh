@@ -2,10 +2,10 @@
 # Read-only preflight for the dev-workflow prerequisites.
 #
 # SCOPE MODEL:
-#   * MACHINE (installed once per machine): git, gh, uv, the `specify` CLI, plugins.
+#   * MACHINE (installed once per machine): git, gh, uv, the `specify` CLI, plugins
+#     (incl. the dev-workflow plugin, which SHIPS the knowledge-track skills).
 #   * PER-PROJECT (installed INTO this repo, so it's self-contained): spec-kit extensions
-#     (.specify/), MCP servers (.mcp.json), the knowledge-track skills (.claude/skills/),
-#     and .claude/vault-mapping.yml.
+#     (.specify/), the Semgrep MCP server (.mcp.json), and .claude/vault-mapping.yml.
 #
 # Prints [PASS]/[WARN]/[FAIL] per check plus raw dumps for Claude to interpret. No changes.
 # Usage: preflight.sh [repo-dir]  (defaults to the current directory)
@@ -55,22 +55,34 @@ else
   warn "Semgrep MCP not in $REPO/.mcp.json — add: claude mcp add semgrep --scope project uvx semgrep-mcp --metrics off"
 fi
 
-echo "== Knowledge-track skills  [PER-PROJECT: .claude/skills/] =="
-for s in capture-to-vault prime-from-vault speckit-capture onboarding; do
-  if [ -e "$REPO/.claude/skills/$s/SKILL.md" ]; then
-    pass "skill: $s"
-  else
-    warn "skill not in $REPO/.claude/skills/$s — copy it from the cc-dev-workflow checkout"
-  fi
-done
+echo "== dev-workflow plugin  [ships the knowledge-track skills] =="
+if [ -d "$HOME/.claude/plugins" ] && find "$HOME/.claude/plugins" -maxdepth 6 -type d -iname 'dev-workflow' 2>/dev/null | grep -q .; then
+  pass "dev-workflow plugin present — it delivers capture-to-vault / prime-from-vault / speckit-capture / onboarding"
+else
+  warn "dev-workflow plugin not detected — install it from the cc-dev-workflow marketplace (it ships the knowledge-track skills)"
+fi
 
 echo "== Repo onboarding  [PER-PROJECT: .claude/vault-mapping.yml] =="
 MAP="$REPO/.claude/vault-mapping.yml"
 if [ -f "$MAP" ]; then
   pass "vault-mapping.yml present"
   VR=$(sed -n 's/^vault_repo:[[:space:]]*//p' "$MAP" | head -1)
+  # Redact any embedded credentials (://user:pass@) before echoing the URL anywhere.
+  VR_SAFE=$(printf '%s' "$VR" | sed -E 's#://[^/@]*@#://***@#')
   if [ -n "$VR" ]; then
-    git ls-remote "$VR" >/dev/null 2>&1 && pass "  vault reachable" || fail "  vault NOT reachable: $VR"
+    # Only probe recognized schemes; refuse anything that could invoke an arbitrary transport.
+    case "$VR" in
+      https://*|ssh://*|git@*)
+        if GIT_ALLOW_PROTOCOL=https:ssh:git git ls-remote --end-of-options "$VR" >/dev/null 2>&1; then
+          pass "  vault reachable"
+        else
+          fail "  vault NOT reachable: $VR_SAFE"
+        fi
+        ;;
+      *)
+        warn "  vault_repo scheme not allowed (expected https:// , ssh:// , or git@...) — skipping reachability check: $VR_SAFE"
+        ;;
+    esac
   else
     fail "  vault_repo missing in mapping"
   fi

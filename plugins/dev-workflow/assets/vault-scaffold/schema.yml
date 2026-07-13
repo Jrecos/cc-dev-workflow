@@ -1,0 +1,77 @@
+# Vault frontmatter contract
+#
+# The single source of truth for every note's YAML frontmatter. `capture-to-vault`
+# validates each candidate note against this file before it is written; a note whose
+# frontmatter does not conform is reported and NOT merged. Keep it simple and readable —
+# this file is meant to be understood at a glance and edited by hand.
+#
+# Notes are Kepano-style: short reusable properties, folders stay shallow. Every note
+# carries the same property set; only `type` changes the folder it lands in and the
+# skeleton body it uses (see Templates/).
+
+version: 1
+
+# The allowed values for the `type` field. Each maps to a template in Templates/.
+note_types:
+  decision: An Architecture Decision Record — a durable choice with its rationale.
+  learning: Something learned the hard way — what happened and the lesson.
+  pattern:  A reusable problem/solution shape worth applying again.
+  runbook:  A repeatable operational procedure — ordered steps to perform a task.
+  tool:     A shared/reusable tool, its purpose and conventions of use.
+  hub:      A project (or topic) landing page that indexes recent captures.
+
+# Frontmatter fields. `required: true` fields must be present and non-empty.
+fields:
+  type:
+    type: enum
+    required: true
+    values: [decision, learning, pattern, runbook, tool, hub]
+    description: The note type. Determines folder placement and template.
+
+  title:
+    type: string
+    required: true
+    description: Human-readable title of the note.
+
+  status:
+    type: enum
+    required: true
+    values: [active, superseded]
+    default: active
+    description: >-
+      Lifecycle state. `superseded` marks a note replaced by a newer one; link
+      the successor via `informed_by` on the replacement.
+
+  project:
+    type: string
+    required: true
+    description: >-
+      The project this note belongs to. Routes decisions/learnings into that
+      project's folder. Use a stable slug.
+
+  tags:
+    type: list
+    required: false
+    items: string
+    description: Free-form topical tags for search and grouping.
+
+  source:
+    type: string
+    required: false
+    description: >-
+      Provenance back to the code repo, as `<code-repo-url>@<commit>`. The
+      committed artifact this note was distilled from.
+
+  informed_by:
+    type: list
+    required: false
+    items: wikilink
+    description: >-
+      Prior notes that shaped this one, as Obsidian wiki-links (e.g. "[[Some Decision]]").
+      This is the priming citation trail — how knowledge compounds across cycles.
+
+  created:
+    type: date
+    required: true
+    format: YYYY-MM-DD
+    description: Creation date. Set from a runtime timestamp; never hardcoded.
