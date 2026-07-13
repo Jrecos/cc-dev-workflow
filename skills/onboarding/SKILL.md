@@ -1,6 +1,6 @@
 ---
 name: onboarding
-description: Validate and install ALL prerequisites the dev workflow depends on — spec-kit core and its extensions (Superspec, Loop, Ralph, AIDE, git), the plugins/skills (superpowers, /code-review, /security-review), Semgrep MCP, the knowledge-track skills, and this repo's vault-mapping. Runs a read-only preflight, then guides installing and wiring whatever is missing.
+description: Validate and install ALL prerequisites the dev workflow depends on — spec-kit core and its extensions (Superspec, Loop, Ralph, AIDE, git), the plugins/skills (superpowers, /code-review, /security-review), Semgrep MCP, the knowledge-track skills, and this repo's vault-mapping. Runs a read-only preflight, then installs — or gives the exact command for — whatever is missing.
 when_to_use: Use to set up a new machine or repo for the workflow, to install the prerequisites, or to diagnose why a workflow step (e.g. Loop, review, capture) isn't available. Invoke as /onboarding.
 disable-model-invocation: true
 allowed-tools: Bash(git *), Bash(gh *), Bash(specify *), Bash(claude *), Bash(ln *), Bash(mkdir *)
@@ -57,21 +57,29 @@ git-validate · git-commit. Install per github/spec-kit. Verify: `specify --vers
 4. disable Ralph's `after_tasks` hook so it can't double-run
 5. add this repo's `.claude/vault-mapping.yml` (enables capture/prime)
 
-## 4 · Fix each gap (confirm first)
+## 4 · Install reference — fix each gap (confirm first)
 
-Work `FAIL`s, then `WARN`s:
+Work `FAIL`s, then `WARN`s. **"skill" = you can run it for the developer after confirming;
+"dev" = show the command and let them run it** (interactive prompts, system installs, or
+slash commands you can't call from Bash).
 
-- **missing extension** → `specify extension add <name>` (Loop is required).
-- **Semgrep MCP** → `claude mcp add semgrep uvx semgrep-mcp --metrics off`.
-- **superpowers / review plugins** → install per their marketplace; confirm they appear in
-  the available skills.
-- **knowledge-track skills** → symlink from this repo:
-  `ln -s "$(pwd)/skills/<name>" ~/.claude/skills/<name>`.
-- **no `vault-mapping.yml`** → create it (ask for `vault_repo`, `project_path`, `client`),
-  then confirm with `git ls-remote <vault_repo>`.
-- **vault scaffolding** → ensure `Templates/`, `.claude/schema.yml`, `index.md`, `log.md`,
-  and `01-Projects/<project>/` (`Decisions/`, `Learnings/`, hub `README.md`). Propose via a
-  **PR — never push the vault's `main` directly.**
+| Prerequisite | Command to install / fix | Who runs |
+|---|---|---|
+| **git** | `brew install git` (macOS) or your OS package manager | dev |
+| **gh** | `brew install gh`, then `gh auth login` | dev (auth is interactive) |
+| **uv** | `curl -LsSf https://astral.sh/uv/install.sh \| sh` | dev |
+| **spec-kit (`specify`)** | `uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@<latest-tag>` · verify `specify self check` | dev |
+| **extension** (loop / superspec / aide / ralph / git) | `specify extension search`, then `specify extension add <name>` — **Loop is required** | skill |
+| **superpowers** | `claude plugin marketplace add anthropics/claude-plugins-official`, then `/plugin install superpowers@claude-plugins-official` | skill adds marketplace; dev runs `/plugin install` |
+| **/code-review, /security-review** | bundled skills — no install; ensure they aren't turned off via `disableBundledSkills` | — |
+| **Semgrep MCP** | `claude mcp add semgrep uvx semgrep-mcp --metrics off` | skill |
+| **knowledge-track skills** | `ln -s "$(pwd)/skills/<name>" ~/.claude/skills/<name>` for each of the four | skill |
+| **`vault-mapping.yml`** | create `.claude/vault-mapping.yml` (`vault_repo` / `project_path` / `client`); verify `git ls-remote <vault_repo>` | skill |
+| **vault scaffolding** | ensure `Templates/`, `.claude/schema.yml`, `index.md`, `log.md`, `01-Projects/<project>/` (`Decisions/`, `Learnings/`, hub `README.md`) — via a **PR, never push the vault's `main`** | skill |
+
+For each gap: state the command, then — if it's a **skill** row — offer to run it and do so
+only on confirmation; if it's a **dev** row, print the exact command for them to run. Re-run
+the preflight (step 5) after installing.
 
 ## 5 · Re-run the preflight
 
