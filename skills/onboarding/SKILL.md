@@ -12,6 +12,13 @@ Validate every prerequisite the workflow depends on, then install/wire what's mi
 **Validate before you change anything — show the plan and confirm before writing.** Full
 design: [design.md](../../docs/design.md).
 
+**Scope — everything is installed PER-PROJECT** so the repo is self-contained and travels to
+teammates/CI: spec-kit extensions in `.specify/`, MCP servers in `.mcp.json`
+(`--scope project`), the knowledge-track skills in `.claude/skills/`, and config in
+`.claude/`. Only the base CLIs (git, gh, uv, `specify`) and plugins are machine-level.
+(`/onboarding` itself is the one-time bootstrap — install it personally or as a plugin; it
+then provisions each project.)
+
 ## 1 · Preflight (read-only)
 
 ```!
@@ -28,7 +35,7 @@ The spine: `specify` CLI + constitution · specify · clarify · plan · tasks �
 git-validate · git-commit. Install per github/spec-kit. Verify: `specify --version`,
 `specify extension list`.
 
-### spec-kit extensions — *self-hosted (`specify extension add <name>`)*
+### spec-kit extensions — *self-hosted · PER-PROJECT (`.specify/`)*
 - **Superspec** — brainstorm (the entry point in use); tasks/execute/review/status available.
 - **Loop** — define · run · check · guard · status — the **Implement + Verify engine. REQUIRED.**
 - **Ralph** — run · iterate — swappable engine alternative to Loop.
@@ -40,22 +47,23 @@ git-validate · git-commit. Install per github/spec-kit. Verify: `specify --vers
 - **/code-review** — the 4-agent review plugin.
 - **/security-review** — auth/secrets/data review (skill).
 
-### MCP — *self-hosted*
+### MCP — *self-hosted · PER-PROJECT (`.mcp.json`)*
 - **Semgrep MCP** — local static / security analysis (MIT).
 
-### knowledge-track — *this repo*
-- skills: `capture-to-vault`, `prime-from-vault`, `speckit-capture`, `onboarding` — symlinked
-  into `~/.claude/skills/`.
+### knowledge-track — *PER-PROJECT (this repo's `.claude/`)*
+- skills: `capture-to-vault`, `prime-from-vault`, `speckit-capture`, `onboarding` — copied
+  into this repo's `.claude/skills/`.
 - repo: `.claude/vault-mapping.yml` present and the vault reachable.
 
-## 3 · One-time setup per project
+## 3 · One-time setup per project (run from the repo root)
 
-1. `specify extension add loop`
-2. register Semgrep MCP: `claude mcp add semgrep uvx semgrep-mcp --metrics off` (in `.mcp.json`)
+1. `specify extension add loop`  (→ `.specify/`; **Loop is required**)
+2. `claude mcp add semgrep --scope project uvx semgrep-mcp --metrics off`  (→ `.mcp.json`)
 3. wire Superspec → superpowers (symlink into `~/.agents/skills/`, or invoke the plugin
    skills directly — keep superpowers installed)
 4. disable Ralph's `after_tasks` hook so it can't double-run
-5. add this repo's `.claude/vault-mapping.yml` (enables capture/prime)
+5. copy the knowledge-track skills into `.claude/skills/`
+6. add `.claude/vault-mapping.yml` (enables capture/prime)
 
 ## 4 · Install reference — fix each gap (confirm first)
 
@@ -63,19 +71,19 @@ Work `FAIL`s, then `WARN`s. **"skill" = you can run it for the developer after c
 "dev" = show the command and let them run it** (interactive prompts, system installs, or
 slash commands you can't call from Bash).
 
-| Prerequisite | Command to install / fix | Who runs |
-|---|---|---|
-| **git** | `brew install git` (macOS) or your OS package manager | dev |
-| **gh** | `brew install gh`, then `gh auth login` | dev (auth is interactive) |
-| **uv** | `curl -LsSf https://astral.sh/uv/install.sh \| sh` | dev |
-| **spec-kit (`specify`)** | `uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@<latest-tag>` · verify `specify self check` | dev |
-| **extension** (loop / superspec / aide / ralph / git) | `specify extension search`, then `specify extension add <name>` — **Loop is required** | skill |
-| **superpowers** | `claude plugin marketplace add anthropics/claude-plugins-official`, then `/plugin install superpowers@claude-plugins-official` | skill adds marketplace; dev runs `/plugin install` |
-| **/code-review, /security-review** | bundled skills — no install; ensure they aren't turned off via `disableBundledSkills` | — |
-| **Semgrep MCP** | `claude mcp add semgrep uvx semgrep-mcp --metrics off` | skill |
-| **knowledge-track skills** | `ln -s "$(pwd)/skills/<name>" ~/.claude/skills/<name>` for each of the four | skill |
-| **`vault-mapping.yml`** | create `.claude/vault-mapping.yml` (`vault_repo` / `project_path` / `client`); verify `git ls-remote <vault_repo>` | skill |
-| **vault scaffolding** | ensure `Templates/`, `.claude/schema.yml`, `index.md`, `log.md`, `01-Projects/<project>/` (`Decisions/`, `Learnings/`, hub `README.md`) — via a **PR, never push the vault's `main`** | skill |
+| Prerequisite | Scope | Command to install / fix | Who runs |
+|---|---|---|---|
+| **git** | machine | `brew install git` (macOS) or your OS package manager | dev |
+| **gh** | machine | `brew install gh`, then `gh auth login` | dev (auth is interactive) |
+| **uv** | machine | `curl -LsSf https://astral.sh/uv/install.sh \| sh` | dev |
+| **spec-kit (`specify`)** | machine | `uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@<latest-tag>` · verify `specify self check` | dev |
+| **superpowers** | machine/user | `claude plugin marketplace add anthropics/claude-plugins-official`, then `/plugin install superpowers@claude-plugins-official` | skill adds marketplace; dev runs `/plugin install` |
+| **/code-review, /security-review** | bundled | no install; ensure not turned off via `disableBundledSkills` | — |
+| **extension** (loop / superspec / aide / ralph / git) | **project** `.specify/` | from the repo root: `specify extension add <name>` (`specify extension search` to browse) — **Loop is required** | skill |
+| **Semgrep MCP** | **project** `.mcp.json` | `claude mcp add semgrep --scope project uvx semgrep-mcp --metrics off` | skill |
+| **knowledge-track skills** | **project** `.claude/skills/` | `mkdir -p .claude/skills && cp -r "${CLAUDE_SKILL_DIR}/../<name>" .claude/skills/<name>` for each of the four (source = your cc-dev-workflow checkout) | skill |
+| **`vault-mapping.yml`** | **project** `.claude/` | create `.claude/vault-mapping.yml` (`vault_repo` / `project_path` / `client`); verify `git ls-remote <vault_repo>` | skill |
+| **vault scaffolding** | vault repo (PR) | ensure `Templates/`, `.claude/schema.yml`, `index.md`, `log.md`, `01-Projects/<project>/` (`Decisions/`, `Learnings/`, hub `README.md`) — via a **PR, never push the vault's `main`** | skill |
 
 For each gap: state the command, then — if it's a **skill** row — offer to run it and do so
 only on confirmation; if it's a **dev** row, print the exact command for them to run. Re-run

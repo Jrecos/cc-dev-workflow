@@ -77,18 +77,22 @@ the vault.
 
 ## Install
 
-Make the skills available to Claude Code by linking them into your personal skills folder
-(they then work in every project):
+**Scope: per-project.** Each repo carries its own copy of the skills (in `.claude/skills/`)
+plus its `.mcp.json`, `.specify/` extensions, and `.claude/vault-mapping.yml`, so it is
+self-contained and travels to teammates/CI.
 
-```bash
-for s in capture-to-vault prime-from-vault speckit-capture onboarding; do
-  ln -s "$PWD/skills/$s" ~/.claude/skills/$s
-done
-```
+1. **Bootstrap once** — make `/onboarding` available (personally, or package this repo as a
+   plugin). Quickest personal bootstrap:
+   ```bash
+   ln -s "$PWD/skills/onboarding" ~/.claude/skills/onboarding
+   ```
+2. **Per project** — from the repo you want to onboard, run **`/onboarding`**. It validates
+   every prerequisite and installs what's missing **at project scope**: spec-kit extensions,
+   Semgrep MCP (`.mcp.json`), the knowledge-track skills (`.claude/skills/`), and the
+   `vault-mapping.yml`.
 
-Then add a `.claude/vault-mapping.yml` (above) to each repo you want to participate. See the
-official [Agent Skills](https://code.claude.com/docs/en/skills) docs for other install
-options (project-level `.claude/skills/`, or packaging as a plugin).
+Prefer everything personal instead? Symlink all four skills into `~/.claude/skills/`. See the
+official [Agent Skills](https://code.claude.com/docs/en/skills) docs for plugin packaging.
 
 ## Design
 
