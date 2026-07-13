@@ -1,15 +1,16 @@
 ---
 name: onboarding
-description: Validate and set up the prerequisites for the knowledge-track skills — checks git and gh, that the skills are installed, and that the current repo has a valid .claude/vault-mapping.yml pointing at a reachable vault with the expected scaffolding. Then installs or creates whatever is missing, with confirmation.
-when_to_use: Use to onboard a new repo to capture/prime, to install the prerequisites, or to diagnose why capture or prime are not working. Invoke as /onboarding.
+description: Validate and install ALL prerequisites the dev workflow depends on — spec-kit core and its extensions (Superspec, Loop, Ralph, AIDE, git), the plugins/skills (superpowers, /code-review, /security-review), Semgrep MCP, the knowledge-track skills, and this repo's vault-mapping. Runs a read-only preflight, then guides installing and wiring whatever is missing.
+when_to_use: Use to set up a new machine or repo for the workflow, to install the prerequisites, or to diagnose why a workflow step (e.g. Loop, review, capture) isn't available. Invoke as /onboarding.
 disable-model-invocation: true
-allowed-tools: Bash(git *), Bash(gh *), Bash(ln *), Bash(mkdir *)
+allowed-tools: Bash(git *), Bash(gh *), Bash(specify *), Bash(claude *), Bash(ln *), Bash(mkdir *)
 ---
 
 # onboarding
 
-Get a repo and its environment ready for the knowledge track: **validate every prerequisite,
-then install or create what's missing.** Full design: [design.md](../../docs/design.md).
+Validate every prerequisite the workflow depends on, then install/wire what's missing.
+**Validate before you change anything — show the plan and confirm before writing.** Full
+design: [design.md](../../docs/design.md).
 
 ## 1 · Preflight (read-only)
 
@@ -17,43 +18,64 @@ then install or create what's missing.** Full design: [design.md](../../docs/des
 bash ${CLAUDE_SKILL_DIR}/scripts/preflight.sh
 ```
 
-The report above lists every check as `[PASS]`, `[WARN]`, or `[FAIL]`. Work the `FAIL`s
-first, then the `WARN`s. **Validate before you change anything — show the plan and get
-confirmation before writing.**
+Combine the report above with what you can see directly in this session (the available
+skills, plugins, and MCP servers) to fill the checklist below.
 
-## 2 · Fix each gap
+## 2 · Prerequisites checklist
 
-**Tooling (`git`, `gh`)** — if missing, tell the user how to install (e.g. `brew install
-git gh`). If `gh` is unauthenticated, have them run `gh auth login` (capture opens the vault
-PR with `gh`).
+### spec-kit core — *skills · self-hosted*
+The spine: `specify` CLI + constitution · specify · clarify · plan · tasks · analyze ·
+git-validate · git-commit. Install per github/spec-kit. Verify: `specify --version`,
+`specify extension list`.
 
-**Skills not installed** — symlink them from this repo into the personal skills folder:
+### spec-kit extensions — *self-hosted (`specify extension add <name>`)*
+- **Superspec** — brainstorm (the entry point in use); tasks/execute/review/status available.
+- **Loop** — define · run · check · guard · status — the **Implement + Verify engine. REQUIRED.**
+- **Ralph** — run · iterate — swappable engine alternative to Loop.
+- **AIDE** — vision · roadmap · item — optional planning layer.
+- **git** — validate · commit.
 
-```
-ln -s "$(pwd)/skills/<name>" ~/.claude/skills/<name>
-```
+### plugins / skills — *external*
+- **superpowers** — the engine Superspec drives (Anthropic-official plugin).
+- **/code-review** — the 4-agent review plugin.
+- **/security-review** — auth/secrets/data review (skill).
 
-for `capture-to-vault`, `prime-from-vault`, `speckit-capture`, and `onboarding`.
+### MCP — *self-hosted*
+- **Semgrep MCP** — local static / security analysis (MIT).
 
-**No `.claude/vault-mapping.yml`** — create it for this repo. Ask the user for the vault repo
-URL, the project path, and the trust-domain, then write:
+### knowledge-track — *this repo*
+- skills: `capture-to-vault`, `prime-from-vault`, `speckit-capture`, `onboarding` — symlinked
+  into `~/.claude/skills/`.
+- repo: `.claude/vault-mapping.yml` present and the vault reachable.
 
-```yaml
-vault_repo: <git URL of the vault>
-project_path: 01-Projects/<project>
-client: <trust-domain, e.g. personal>
-```
+## 3 · One-time setup per project
 
-Confirm it resolves with `git ls-remote <vault_repo>`.
+1. `specify extension add loop`
+2. register Semgrep MCP: `claude mcp add semgrep uvx semgrep-mcp --metrics off` (in `.mcp.json`)
+3. wire Superspec → superpowers (symlink into `~/.agents/skills/`, or invoke the plugin
+   skills directly — keep superpowers installed)
+4. disable Ralph's `after_tasks` hook so it can't double-run
+5. add this repo's `.claude/vault-mapping.yml` (enables capture/prime)
 
-**Vault scaffolding missing** — ensure the target vault has: `Templates/` (one per note
-type), `.claude/schema.yml`, `index.md`, `log.md`, and `01-Projects/<project>/` containing
-`Decisions/`, `Learnings/`, and a hub `README.md`. Create only what's missing, and propose
-it through the vault's normal **PR path — never push the vault's `main` directly.**
+## 4 · Fix each gap (confirm first)
 
-## 3 · Re-run the preflight
+Work `FAIL`s, then `WARN`s:
 
-Run the script in step 1 again and confirm everything is `PASS`. Report the final checklist.
+- **missing extension** → `specify extension add <name>` (Loop is required).
+- **Semgrep MCP** → `claude mcp add semgrep uvx semgrep-mcp --metrics off`.
+- **superpowers / review plugins** → install per their marketplace; confirm they appear in
+  the available skills.
+- **knowledge-track skills** → symlink from this repo:
+  `ln -s "$(pwd)/skills/<name>" ~/.claude/skills/<name>`.
+- **no `vault-mapping.yml`** → create it (ask for `vault_repo`, `project_path`, `client`),
+  then confirm with `git ls-remote <vault_repo>`.
+- **vault scaffolding** → ensure `Templates/`, `.claude/schema.yml`, `index.md`, `log.md`,
+  and `01-Projects/<project>/` (`Decisions/`, `Learnings/`, hub `README.md`). Propose via a
+  **PR — never push the vault's `main` directly.**
+
+## 5 · Re-run the preflight
+
+Run step 1 again and report the final checklist.
 
 ## Principles
 

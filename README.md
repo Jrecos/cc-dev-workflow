@@ -25,9 +25,11 @@ vault via a small per-repo config file.
 | **Merge** | `capture-to-vault` | open a PR against the vault's `main`; you review + merge |
 
 - `speckit-capture` — a thin `/speckit-capture` alias to `capture-to-vault`.
-- `onboarding` — validates **and installs the prerequisites** (git/gh, the skills,
-  `.claude/vault-mapping.yml`, vault reachability + scaffolding); run it to onboard a repo or
-  to diagnose why capture/prime aren't working. Bundles a read-only `scripts/preflight.sh`.
+- `onboarding` — validates **and installs every workflow prerequisite**: spec-kit core +
+  extensions (Superspec, Loop, Ralph, AIDE, git), the plugins (superpowers, /code-review,
+  /security-review), Semgrep MCP, the knowledge-track skills, and this repo's
+  `vault-mapping.yml`. Bundles a read-only `scripts/preflight.sh`; run it to set up a
+  machine/repo or to diagnose a missing step.
 
 Each skill is a standard [Claude Code Agent Skill](https://code.claude.com/docs/en/skills)
 (`SKILL.md` + frontmatter). The command is the directory name, so `capture-to-vault` →
