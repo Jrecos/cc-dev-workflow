@@ -5,13 +5,10 @@
     "url": "https://github.com/Jrecos"
   },
   "description": "Claude Code dev-workflow plugins — the knowledge track for spec-driven development, and future tooling.",
-  "metadata": {
-    "pluginRoot": "./plugins"
-  },
   "plugins": [
     {
       "name": "dev-workflow",
-      "source": "dev-workflow",
+      "source": "./plugins/dev-workflow",
       "description": "Spec-driven dev-workflow skills: onboarding (validate/install prerequisites), prime-from-vault (read), capture-to-vault (write, propose/curate), and a speckit-capture alias.",
       "category": "workflow",
       "tags": ["spec-kit", "knowledge-base", "second-brain", "obsidian", "onboarding"],
