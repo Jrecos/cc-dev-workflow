@@ -31,6 +31,7 @@ and installs what's missing at **project scope** (spec-kit extensions, Semgrep M
 
 | Where | Command / skill | What |
 |---|---|---|
+| **Seed** (one-time import) | `/dev-workflow:seed-vault` | brownfield import — mirror or distil a repo's existing docs into the vault via a review PR |
 | **Prime** (read) | `/dev-workflow:prime-from-vault` | pull prior decisions/patterns for the topic into context before you spec |
 | **Record** (continuous) | *(a habit)* | jot durable decisions into committed files as you build |
 | **Capture** (write) | `/dev-workflow:capture-to-vault` | scan committed files + the session, draft candidate notes |
