@@ -1,0 +1,15 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Never commit secrets or anything personal into this PUBLIC repo
+.env
+.env.*
+*.key
+*.pem
+secrets/
+**/*secret*
+.claude/vault-mapping.yml

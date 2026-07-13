@@ -1,0 +1,81 @@
+# cc-dev-workflow
+
+Claude Code skills that weave a **knowledge track** into a spec-driven development
+workflow: read prior knowledge in at the start, record decisions as you build, and capture
+the durable ones back into a Markdown "second brain" you own.
+
+Grounded in two ideas:
+
+- **Kepano — "file over app":** your knowledge is plain Markdown in a git repo *you own*;
+  the app is just a viewer.
+- **Karpathy — the "LLM wiki":** the LLM does the bookkeeping (drafting, cross-linking);
+  *you* curate and own the result.
+
+This repo is **generic and carries no personal data** — you point the skills at your own
+vault via a small per-repo config file.
+
+## The five touchpoints
+
+| Where | Skill | What it does |
+|---|---|---|
+| **Prime** (read) | `prime-from-vault` | before you spec, pull prior decisions/patterns for the topic into context |
+| **Record** (continuous) | *(a habit)* | jot durable decisions into committed files as you build |
+| **Capture** (write) | `capture-to-vault` | scan committed files + the session, draft candidate notes |
+| **Curate** | `capture-to-vault` | keep / edit / drop each candidate — the human gate |
+| **Merge** | `capture-to-vault` | open a PR against the vault's `main`; you review + merge |
+
+- `speckit-capture` — a thin `/speckit.capture` alias to `capture-to-vault`.
+- `onboarding` *(later phase)* — provisions a repo's `vault-mapping.yml` + vault scaffolding.
+
+## Connecting a code repo to a vault
+
+Each code repo carries `.claude/vault-mapping.yml`:
+
+```yaml
+vault_repo: <git URL of your vault>
+project_path: 01-Projects/<project>   # where THIS project's notes live in the vault
+client: <trust-domain, e.g. personal> # a confidentiality boundary
+```
+
+The skills resolve the vault **only** from this file. Missing or ambiguous → they abort
+rather than guess (so a note is never misrouted across trust-domains).
+
+## Vault layout the skills write into
+
+```
+<vault>/
+├── index.md                      catalog across everything
+├── log.md                        append-only: every capture / prime
+├── 01-Projects/
+│   └── <project>/
+│       ├── README.md             project hub (overview + recent captures)
+│       ├── Decisions/            this project's ADRs   (per-project — never pooled)
+│       └── Learnings/            this project's retros / gotchas
+├── Patterns/                     cross-project reusable designs
+├── Runbooks/                     cross-project operational procedures
+├── Tools/                        cross-project tool conventions
+├── Templates/                    one template per note type
+└── .claude/schema.yml            frontmatter contract the skills validate against
+```
+
+**Project-bound** notes (decisions, learnings) live under each project; **cross-project**
+reusable notes (patterns, runbooks, tools) are shared at the top level.
+
+## The one principle
+
+The `capture-to-vault` skill is the **single, auditable writer** into the vault. It never
+pushes `main` directly — it always *proposes* via a PR you merge. Nothing else writes to
+the vault.
+
+## Design
+
+Full design in [`docs/design.md`](docs/design.md).
+
+## Status
+
+Design complete; skills are being implemented (write + read halves first, onboarding
+later). Nothing here is wired to a live vault.
+
+## License
+
+MIT
