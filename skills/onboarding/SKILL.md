@@ -1,27 +1,22 @@
 ---
 name: onboarding
-description: (Later phase) Provision a code repo to participate in the knowledge track — write its .claude/vault-mapping.yml and ensure the target vault's scaffolding (Templates, schema, index, log, project folder). Use to onboard a new repo to capture/prime.
+description: Provision a code repo to join the knowledge track — write its .claude/vault-mapping.yml and ensure the target vault's scaffolding (Templates, schema, index, log, project folder). Later phase — not yet implemented.
+when_to_use: Use to onboard a new repo to capture and prime. Invoke as /onboarding.
+disable-model-invocation: true
 ---
 
 # onboarding
 
-**Status: later phase — not built yet.** Design captured here so the scope is fixed.
+**Status: later phase — not built yet.** Scope fixed here. Full design:
+[design.md](../../docs/design.md).
 
-Purpose: make joining the knowledge track a one-shot **standard** to adopt, instead of
-hand-editing config per repo.
+## Will do
 
-## What it will do
-
-1. In the target **code repo**, write `.claude/vault-mapping.yml` (prompt for `vault_repo`,
-   `project_path`, `client`; validate it resolves).
-2. Ensure the **vault** has the expected scaffolding:
-   - `Templates/` — one template per note type (decision, learning, pattern, runbook, tool),
-   - `.claude/schema.yml` — the frontmatter contract,
-   - `index.md` + `log.md`,
-   - `01-Projects/<project>/` with `Decisions/`, `Learnings/`, and a hub `README.md`.
+1. Write `.claude/vault-mapping.yml` in the target repo (`vault_repo`, `project_path`,
+   `client`) and validate it resolves.
+2. Ensure the vault has: `Templates/` (one per note type), `.claude/schema.yml`, `index.md`,
+   `log.md`, and `01-Projects/<project>/` with `Decisions/`, `Learnings/`, and a hub
+   `README.md`.
 3. Verify alignment (mapping resolves, schema valid, folders present) and report.
 
-## Principle
-
-A repo is either **onboarded** (participates in capture/prime) or it isn't — there is no
-nagging of repos that haven't opted in. Onboarding is how the standard propagates.
+A repo is either onboarded or it isn't — un-onboarded repos are not nagged.

@@ -1,36 +1,26 @@
 ---
 name: prime-from-vault
-description: Start-of-cycle knowledge priming — before writing a spec or plan, query the mapped vault for prior decisions/patterns on the topic and read them into context, so a new feature starts informed instead of blank. Use at the start of Specify/Plan, or when invoked as /speckit.prime.
+description: Before writing a spec or plan, query the mapped vault for prior decisions and patterns on the topic and read the relevant notes into context, so a new feature starts informed instead of blank. Read-only — never writes to the vault.
+when_to_use: Use at the start of a feature (Specify/Plan), or when the user asks what prior art or past decisions exist on a topic. Also invoked via /prime-from-vault.
+allowed-tools: Bash(git *)
 ---
 
 # prime-from-vault
 
-The READ half of the knowledge flywheel. It pulls prior knowledge into the agent's context
-so you don't start each feature from scratch. **No file is materialized** — the notes go
-straight into context.
+Pull prior knowledge into context so a cycle doesn't start blank. **Read-only.** Rationale
+and full design: [design.md](../../docs/design.md).
 
-## When to run
+## Steps
 
-At the start of a feature, before or during Specify and Plan.
-
-## Procedure
-
-1. **Resolve the vault** from `.claude/vault-mapping.yml` (same rule as capture — abort if
-   missing or ambiguous).
-2. **Form a query** from the feature idea / spec draft (topic, key nouns, the problem).
-3. **Query the vault's retrieval endpoint** (a read-only search over the vault — keyword +
-   semantic + links) for the most relevant prior notes: decisions, patterns, learnings,
-   runbooks.
-4. **Read the top relevant notes into context.** Prefer the catalog (`index.md`) plus a
-   handful of full notes over dumping everything.
-5. **Surface a short "prior art" summary** to the human (what already exists, what to reuse
-   or avoid) and remember the note IDs so a later `capture-to-vault` can cite them via the
-   `informed_by` property.
+1. **Resolve the vault** from `.claude/vault-mapping.yml` (same as capture; STOP if ambiguous).
+2. **Query** the vault's read-only search using the feature's topic/nouns for relevant
+   decisions, patterns, learnings, and runbooks. Prefer `index.md` + a handful of full notes
+   over dumping everything.
+3. **Read** the top relevant notes into context.
+4. **Summarize** the prior art for the user (what exists, what to reuse or avoid), and
+   remember the note IDs so a later capture can cite them via the `informed_by` property.
 
 ## Notes
 
-- No `prior-art.md` is written: if the agent read the vault, it already *has* the context.
-  Provenance is recorded later on the notes capture produces (`informed_by`).
-- Returns little until the vault has a few cycles of notes in it — expected. The mechanism
-  ships so the loop is closed from day one; value compounds as the vault fills.
-- Read-only. This skill never writes to the vault.
+- No `prior-art.md` file — reading the vault already puts the context in the session.
+- Returns little until the vault has a few cycles of notes in it; that is expected.

@@ -24,8 +24,12 @@ vault via a small per-repo config file.
 | **Curate** | `capture-to-vault` | keep / edit / drop each candidate — the human gate |
 | **Merge** | `capture-to-vault` | open a PR against the vault's `main`; you review + merge |
 
-- `speckit-capture` — a thin `/speckit.capture` alias to `capture-to-vault`.
+- `speckit-capture` — a thin `/speckit-capture` alias to `capture-to-vault`.
 - `onboarding` *(later phase)* — provisions a repo's `vault-mapping.yml` + vault scaffolding.
+
+Each skill is a standard [Claude Code Agent Skill](https://code.claude.com/docs/en/skills)
+(`SKILL.md` + frontmatter). The command is the directory name, so `capture-to-vault` →
+`/capture-to-vault`, `speckit-capture` → `/speckit-capture`, etc.
 
 ## Connecting a code repo to a vault
 
@@ -66,6 +70,21 @@ reusable notes (patterns, runbooks, tools) are shared at the top level.
 The `capture-to-vault` skill is the **single, auditable writer** into the vault. It never
 pushes `main` directly — it always *proposes* via a PR you merge. Nothing else writes to
 the vault.
+
+## Install
+
+Make the skills available to Claude Code by linking them into your personal skills folder
+(they then work in every project):
+
+```bash
+for s in capture-to-vault prime-from-vault speckit-capture onboarding; do
+  ln -s "$PWD/skills/$s" ~/.claude/skills/$s
+done
+```
+
+Then add a `.claude/vault-mapping.yml` (above) to each repo you want to participate. See the
+official [Agent Skills](https://code.claude.com/docs/en/skills) docs for other install
+options (project-level `.claude/skills/`, or packaging as a plugin).
 
 ## Design
 
