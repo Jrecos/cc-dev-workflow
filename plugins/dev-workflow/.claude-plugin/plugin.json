@@ -1,0 +1,11 @@
+{
+  "name": "dev-workflow",
+  "displayName": "Dev Workflow (knowledge track)",
+  "version": "0.1.0",
+  "description": "Spec-driven dev-workflow skills: onboarding (validate/install prerequisites), prime-from-vault (read), capture-to-vault (write, with propose/curate), and a speckit-capture alias.",
+  "author": {
+    "name": "cc-dev-workflow"
+  },
+  "license": "MIT",
+  "keywords": ["spec-kit", "knowledge-base", "second-brain", "obsidian", "workflow", "onboarding"]
+}

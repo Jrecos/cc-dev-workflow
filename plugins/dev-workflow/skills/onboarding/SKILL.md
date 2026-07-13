@@ -16,8 +16,8 @@ design: [design.md](../../docs/design.md).
 teammates/CI: spec-kit extensions in `.specify/`, MCP servers in `.mcp.json`
 (`--scope project`), the knowledge-track skills in `.claude/skills/`, and config in
 `.claude/`. Only the base CLIs (git, gh, uv, `specify`) and plugins are machine-level.
-(`/onboarding` itself is the one-time bootstrap — install it personally or as a plugin; it
-then provisions each project.)
+(This plugin is the one-time bootstrap — install it from the `cc-dev-workflow` marketplace;
+then run `/dev-workflow:onboarding` per project to provision the rest.)
 
 ## 1 · Preflight (read-only)
 
